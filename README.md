@@ -2,6 +2,8 @@
 
 基于原生 [KartSim](https://github.com/kbl13350/KartSim)（放在本仓库同级目录 `../KartSim`，不做任何修改）的无头强化学习训练管线。纯 PPO 从随机初始化开始学习，不使用任何真人录像或行为克隆。
 
+> **公开版本说明**：本仓库是训练管线与实验记录的公开快照。`runs/`、`exports/`、`logs/`、`data/telemetry/` 未包含。运行前先把原生 KartSim 克隆到同级目录（`git clone https://github.com/kbl13350/KartSim.git ../KartSim`），执行 `./link-native.sh`，再按下面的步骤安装依赖。本仓库暂未附加开源许可证。
+
 > **2026-12-10 接力改动**（详见 `docs/record-chase-playbook.md` “接力” 一节）
 >
 > 1. **reward 去量化**（`env/env.mjs`）：原生 route distance 只在过 gate（约 9.6 m 一个）时前进，
