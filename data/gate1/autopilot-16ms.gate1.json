@@ -1,0 +1,34 @@
+{
+ "passed": true,
+ "criteria": {
+  "deterministicPoses": true,
+  "deterministicBytes": true,
+  "nativeDecode": true,
+  "frameCountPositive": true,
+  "replayFinished": true,
+  "headerTimeMatchesReplay": true,
+  "positionErrorWithin1m": true
+ },
+ "input": "autopilot-actions-16ms.json",
+ "output": "autopilot-16ms.ksv",
+ "actionSteps": 13134,
+ "finishTimeMs": 210144,
+ "finished": true,
+ "failReason": null,
+ "byteLength": 22334,
+ "sampledPoses": 13135,
+ "validation": {
+  "decodeOk": true,
+  "routeCrossingDeltaMs": 56,
+  "frameCount": 2174,
+  "firstTime": 0,
+  "lastTime": 2172,
+  "headerMs": 210144,
+  "trackName": "village_R01",
+  "player": "PPO KartSim",
+  "maxQuantizedPosError": 0.4327395426206699,
+  "statusOk": true
+ },
+ "firstMismatch": null,
+ "generatedAt": "2026-12-08T02:37:19.375Z"
+}

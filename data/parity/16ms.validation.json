@@ -1,0 +1,16 @@
+{
+  "file": "16ms.ksv",
+  "bytes": 12657,
+  "finishTimeMs": 102632,
+  "decodeOk": true,
+  "routeCrossingDeltaMs": 68,
+  "frameCount": 1099,
+  "firstTime": 0,
+  "lastTime": 1097,
+  "headerMs": 102632,
+  "trackName": "village_R01",
+  "player": "PPO KartSim",
+  "maxQuantizedPosError": 0.6432865747063287,
+  "statusOk": true,
+  "generatedAt": "2026-12-08T02:35:48.496Z"
+}

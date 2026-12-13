@@ -1,0 +1,16 @@
+{
+  "file": "autopilot-16ms.ksv",
+  "bytes": 22334,
+  "finishTimeMs": 210144,
+  "decodeOk": true,
+  "routeCrossingDeltaMs": 56,
+  "frameCount": 2174,
+  "firstTime": 0,
+  "lastTime": 2172,
+  "headerMs": 210144,
+  "trackName": "village_R01",
+  "player": "PPO KartSim",
+  "maxQuantizedPosError": 0.4327395426206699,
+  "statusOk": true,
+  "generatedAt": "2026-12-08T02:37:12.677Z"
+}

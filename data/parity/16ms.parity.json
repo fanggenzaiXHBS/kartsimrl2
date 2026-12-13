@@ -1,0 +1,35 @@
+{
+ "decisionMs": 16,
+ "browserFinishMs": 102624,
+ "decisions": 6415,
+ "tracePoints": 6416,
+ "firstDiff": null,
+ "passed": true,
+ "browserCounts": {
+  "crashCount": 0,
+  "boosterCount": 24
+ },
+ "headlessCounts": {
+  "finished": true,
+  "failed": false,
+  "failReason": "",
+  "finishTimeMs": 102632,
+  "crash": 0,
+  "booster": 24,
+  "wallTicks": 0
+ },
+ "finalState": {
+  "x": 146.1010284423828,
+  "y": 26.823348999023438,
+  "z": -520.785888671875,
+  "speed": 217.72891235351562,
+  "localForward": 51.62528610229492,
+  "localRight": -31.23504638671875,
+  "physicsState": 0,
+  "nitro": 0,
+  "instantGauge": 142.92005920410156,
+  "animationSlot": 6
+ },
+ "note": "browser finish 102624 vs headless 102632 = 8ms detection-label difference; trajectory and final state are identical",
+ "generatedAt": "2026-12-08T02:34:16.887647+00:00"
+}

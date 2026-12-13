@@ -1,0 +1,16 @@
+{
+  "file": "best_s2_03m30s08.ksv",
+  "bytes": 27148,
+  "finishTimeMs": 210080,
+  "decodeOk": true,
+  "routeCrossingDeltaMs": 20,
+  "frameCount": 2103,
+  "firstTime": 0,
+  "lastTime": 2101,
+  "headerMs": 210080,
+  "trackName": "village_R01",
+  "player": "PPO KartSim",
+  "maxQuantizedPosError": 0.8497081046437251,
+  "statusOk": true,
+  "generatedAt": "2026-12-05T17:12:08.213Z"
+}

@@ -1,0 +1,85 @@
+{
+ "passed": 8,
+ "total": 8,
+ "failed": [],
+ "results": [
+  {
+   "name": "steer_left_right_both",
+   "ok": true,
+   "baseYaw": 0,
+   "leftYaw": 1.5505497455596924,
+   "rightYaw": -1.5505491495132446,
+   "bothYaw": -1.5505491495132446,
+   "heldBoth": true,
+   "releaseToLeftFlipsRawSteer": true,
+   "baseSpeed": 140.0297088623047
+  },
+  {
+   "name": "brake",
+   "ok": true,
+   "cruiseSpeed": 121.4,
+   "brakeSpeed": 60.9,
+   "decelerationGap": 60.5
+  },
+  {
+   "name": "release_throttle_mini_boost",
+   "ok": true,
+   "drifting": true,
+   "b50WindowSec": 0.498,
+   "physicsState": 2,
+   "speedBefore": 54.7,
+   "speedAfter": 66.8
+  },
+  {
+   "name": "continuous_drift_mini_boost",
+   "ok": true,
+   "first": {
+    "drifting": true,
+    "b50WindowSec": 0.498,
+    "physicsState": 2,
+    "speedBefore": 54.7,
+    "speedAfter": 66.8
+   },
+   "second": {
+    "drifting": true,
+    "b50WindowSec": 0.496,
+    "physicsState": 2,
+    "speedBefore": 47.4,
+    "speedAfter": 64.6
+   }
+  },
+  {
+   "name": "nitro_booster",
+   "ok": true,
+   "activated": true,
+   "nitroBefore": 2,
+   "nitroAfter": 1,
+   "speedBefore": 116.8,
+   "speedAfter": 133.4
+  },
+  {
+   "name": "instant_acceleration",
+   "ok": true,
+   "active": true,
+   "speedBefore": 116.8,
+   "speedAfter": 168.8,
+   "controlSpeed": 133.6
+  },
+  {
+   "name": "nitro_plus_instant_stack",
+   "ok": true,
+   "boosterState": 10,
+   "stacked": true,
+   "speedBefore": 200.8,
+   "speedAfter": 235,
+   "nitroOnlySpeed": 225.8
+  },
+  {
+   "name": "start_booster",
+   "ok": true,
+   "physicsState": 1,
+   "speedAfter10Ticks": 71.1
+  }
+ ],
+ "at": "2026-12-08T02:37:31.542Z"
+}

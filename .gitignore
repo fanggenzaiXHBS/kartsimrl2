@@ -1,0 +1,28 @@
+# --- OS / editor ---
+.DS_Store
+.cache/
+.claude/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Node ---
+node_modules
+
+# --- Native KartSim checkout / resources ---
+# Linked to ../KartSim by link-native.sh; not vendored.
+mirror
+
+# --- Training / evaluation artifacts ---
+# The final best checkpoint and selected records are force-added.
+logs/
+runs/
+exports/
+checkpoints/
+
+# --- Generated / temporary ---
+*.tmp
+*.log

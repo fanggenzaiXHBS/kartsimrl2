@@ -1,0 +1,360 @@
+<title>KartSimRL2 总结报告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one reading column (max 60rem) for prose, with wider data blocks
+     (tables, the gap chart) that scroll inside their own container on phones. */
+  :root {
+    --bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --fg: #15181E;
+    --muted: #566072;
+    --line: #D9DEE6;
+    --line-strong: #BCC4D0;
+    --accent: #2456D6;
+    --good: #0B8A6A;
+    --bad: #C43D2C;
+    --warn: #9A6A12;
+    --good-soft: #E3F3EE;
+    --bad-soft: #FBE9E6;
+    --accent-soft: #E7EEFC;
+    --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --measure: 44rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1217;
+      --surface: #171B22;
+      --fg: #E9ECF1;
+      --muted: #9CA6B5;
+      --line: #2A313C;
+      --line-strong: #414B5A;
+      --accent: #86A8FF;
+      --good: #45D2A4;
+      --bad: #F27A69;
+      --warn: #E2B45A;
+      --good-soft: #12302A;
+      --bad-soft: #351C19;
+      --accent-soft: #1A2540;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1217;
+    --surface: #171B22;
+    --fg: #E9ECF1;
+    --muted: #9CA6B5;
+    --line: #2A313C;
+    --line-strong: #414B5A;
+    --accent: #86A8FF;
+    --good: #45D2A4;
+    --bad: #F27A69;
+    --warn: #E2B45A;
+    --good-soft: #12302A;
+    --bad-soft: #351C19;
+    --accent-soft: #1A2540;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2.5rem 4rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 60rem; margin-inline: auto; display: grid; gap: 3rem; }
+  .prose { max-width: var(--measure); }
+
+  h1, h2, h3 { text-wrap: balance; line-height: 1.3; }
+  h1 { font-size: clamp(1.75rem, 4.2vw, 2.5rem); font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 1rem; display: flex; align-items: baseline; gap: 0.6rem; }
+  h2 .num { font-family: var(--mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+  h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
+  p { margin: 0 0 0.9rem; }
+  ul, ol { margin: 0 0 0.9rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.35rem; }
+  li > ul { margin-top: 0.35rem; }
+  strong { font-weight: 700; }
+  a { color: var(--accent); text-underline-offset: 0.15em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  code, .mono { font-family: var(--mono); font-size: 0.9em; }
+  code { background: var(--accent-soft); padding: 0.08em 0.35em; border-radius: 4px; word-break: break-word; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Masthead */
+  .masthead { display: grid; gap: 0.9rem; border-bottom: 1px solid var(--line); padding-bottom: 2rem; }
+  .eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .lead { font-size: 1.08rem; color: var(--fg); max-width: var(--measure); margin: 0; }
+  .lead .flag { color: var(--bad); font-weight: 700; }
+
+  /* Table of contents */
+  .toc { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.9rem; }
+  .toc a { color: var(--muted); text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* Verdict list */
+  .verdicts { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
+  .verdicts li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.2rem 0.6rem; margin: 0; }
+  .verdicts .mark { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); padding-top: 0.2rem; }
+  .verdicts .head { font-weight: 700; }
+  .verdicts .body { grid-column: 2; color: var(--muted); }
+
+  /* Key figures */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; display: grid; gap: 0.15rem; min-width: 0; }
+  .tile .label { font-size: 0.8rem; color: var(--muted); }
+  .tile .value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.45rem; font-weight: 600; line-height: 1.25; }
+  .tile .note { font-size: 0.78rem; color: var(--muted); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-bottom: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-size: 0.78rem; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; white-space: nowrap; background: var(--bg); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.k { white-space: nowrap; font-weight: 500; }
+  .pos { color: var(--bad); }
+  .neg { color: var(--good); }
+  .ci { color: var(--muted); font-size: 0.82em; white-space: nowrap; }
+
+  /* Gap chart: one scale, 0 to 4,752 ms across the full track */
+  .chart { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.1rem 1rem; margin-bottom: 1.25rem; }
+  .chart-title { font-weight: 700; margin: 0 0 0.2rem; }
+  .chart-sub { font-size: 0.85rem; color: var(--muted); margin: 0 0 1rem; }
+  .rows { display: grid; gap: 0.8rem; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .row .name { font-size: 0.88rem; }
+  .row .name .val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; margin-left: 0.4rem; white-space: nowrap; }
+  .track { position: relative; height: 0.7rem; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .bar { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; min-width: 2px; }
+  .bar.good { background: var(--good); }
+  .bar.bad { background: var(--bad); }
+  .axis { position: relative; height: 1.5rem; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 0.9rem; border-top: 1px solid var(--line); }
+  .axis span { position: absolute; top: 0.35rem; transform: translateX(-50%); white-space: nowrap; }
+  .axis span:first-child { transform: none; }
+  .axis span:last-child { transform: translateX(-100%); }
+
+  /* Timeline */
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .timeline li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 0.6rem; padding-bottom: 1rem; position: relative; margin: 0; }
+  .timeline li::before { content: ""; position: absolute; left: calc(1.1rem - 1px); top: 1.5rem; bottom: 0; width: 2px; background: var(--line-strong); }
+  .timeline li:last-child::before { display: none; }
+  .timeline .dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--accent); background: var(--bg); margin-top: 0.3rem; justify-self: center; box-sizing: border-box; }
+  .timeline .when { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+  .timeline .what { font-weight: 500; }
+
+  /* Route lists */
+  .routes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2rem; }
+  @media (min-width: 44rem) { .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .routes h3 { margin-top: 0; }
+  .routes ul { padding-left: 1.1rem; font-size: 0.94rem; }
+
+  p.note { font-size: 0.88rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: 0.8rem; margin: 0.9rem 0 0; }
+  footer { border-top: 1px solid var(--line); padding-top: 1.2rem; font-size: 0.82rem; color: var(--muted); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">阶段总结 · 2026-12-13</div>
+    <h1>KartSimRL2 总结报告</h1>
+    <p class="lead">当前最好模型 n913 跑出 1:37.072。移植版物理里这个策略类离上限只有 0.1–0.2 s；与 1:32.320 的 <span class="flag">4.75 s</span> 缺口属于引擎差异，不是策略问题。</p>
+    <nav class="toc" aria-label="目录">
+      <a href="#conclusion">结论</a>
+      <a href="#model">最好模型</a>
+      <a href="#ruler">评测口径</a>
+      <a href="#timeline">本轮工作</a>
+      <a href="#evidence">关键证据</a>
+      <a href="#excluded">已排除路线</a>
+      <a href="#code">代码变更</a>
+      <a href="#advice">建议</a>
+      <a href="#remote">远端同步</a>
+    </nav>
+  </header>
+
+  <main style="display: grid; gap: 3rem;">
+
+    <section id="conclusion" class="prose">
+      <h2><span class="num">01</span>结论</h2>
+      <ul class="verdicts">
+        <li><span class="mark">A</span><span class="head">当前最好模型是 n913</span><span class="body">城镇高速公路 benchmark 97,072 ms（1:37.072）。</span></li>
+        <li><span class="mark">B</span><span class="head">移植版物理里，策略离上限只有 0.1–0.2 s</span><span class="body">三种独立搜索（ES 邻域、真实模型微调搜索、宏观计划搜索）都只找到这么多；四种微调没有一次回到起点以下。</span></li>
+        <li><span class="mark">C</span><span class="head">4.75 s 缺口不是策略问题</span><span class="body">benchmark 按键在 4 ms 和 16 ms 帧长下都无法重放（3.008 s 气槽 0.91 / 0.89，首个氮气不触发，4.5 s 左右撞墙）。原生仓库版本与记录相同（b506105），差异在客户端帧循环或资源这一层，属于引擎 parity。</span></li>
+      </ul>
+    </section>
+
+    <section id="model">
+      <h2><span class="num">02</span>最好模型</h2>
+      <div class="tiles">
+        <div class="tile"><span class="label">benchmark</span><span class="value">1:37.072</span><span class="note">97,072 ms，slot 0 无扰动</span></div>
+        <div class="tile"><span class="label">旧 8 变体均值</span><span class="value">97,128.5</span><span class="note">4 条不同比赛，0 墙</span></div>
+        <div class="tile"><span class="label">select18 均值</span><span class="value">97,180.2</span><span class="note">3 墙，18/18 完赛</span></div>
+        <div class="tile"><span class="label">holdout18 均值</span><span class="value">97,188.7</span><span class="note">2 墙，18/18 完赛</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>值</th></tr></thead>
+          <tbody>
+            <tr><td class="k">模型文件</td><td><code>runs/es6b-20261212/best.pt</code></td></tr>
+            <tr><td class="k">KSV</td><td><code>exports/best_es6b_n913_01m37s072.ksv</code></td></tr>
+            <tr><td class="k">浏览器确定性跑法</td><td class="n" style="text-align:left">1:37.104，0 墙</td></tr>
+            <tr><td class="k">赛道9 最好模型</td><td><code>runs/beach-r04-s3-obs2-20261212-1705/ckpt-u1050.pt</code>：8 变体均值 47,540 ms、0 墙，浏览器 47.600 s。不能用于城镇高速公路（零样本 108.852 s，回迁微调最好 99,328.5）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ruler" class="prose">
+      <h2><span class="num">03</span>评测口径</h2>
+      <p>旧 8 变体实际只有 4 条不同比赛（强制左转等于策略自己的选择），权重 3:3:1:1：</p>
+      <p class="mono">97,128.5 = (3·97072 + 3·97112 + 97228 + 97248) / 8</p>
+      <p>选 checkpoint 和报成绩用的是同一批比赛。新尺子（<code>python/kartrl/variants.py</code>）分两套变体：<strong>select18</strong>（未扰动 slot 0/1 + 第 3–6 拍各强制一次左/右 × 两种 slot）用于选，<strong>holdout18</strong>（强制拍改为 7–10）只用于确认。<code>tools/eval-paired.py</code> 输出每条变体的成绩，<code>tools/eval-compare.py</code> 做配对差值和 bootstrap 95% 区间。训练器支持 <code>--eval-set select18</code>（评测池按整数除法实际跑前 16 条）。</p>
+      <h3>用新尺子重测候选（配对差，负数才是比 n913 快）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>checkpoint</th><th class="n">select16</th><th class="n">配对差</th><th class="n">holdout16</th><th class="n">配对差</th></tr></thead>
+          <tbody>
+            <tr><td class="k">n913</td><td class="n">97,191.2</td><td class="n">—</td><td class="n">97,200.8</td><td class="n">—</td></tr>
+            <tr><td class="k">n1385</td><td class="n">97,166.8</td><td class="n neg">−24.5</td><td class="n">97,243.8</td><td class="n pos">+43.0</td></tr>
+            <tr><td class="k">n1916</td><td class="n">97,162.5</td><td class="n neg">−28.8</td><td class="n">97,236.2</td><td class="n pos">+35.5</td></tr>
+            <tr><td class="k">n1388</td><td class="n">97,204.0</td><td class="n pos">+12.8</td><td class="n">97,317.0</td><td class="n pos">+116.2</td></tr>
+            <tr><td class="k">n457</td><td class="n">97,299.2</td><td class="n pos">+108.0</td><td class="n">97,196.2</td><td class="n neg">−4.5</td></tr>
+            <tr><td class="k">PPO best</td><td class="n">97,279.8</td><td class="n pos">+88.5</td><td class="n">97,382.2</td><td class="n pos">+181.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>n913、n1385、n1916、n457 统计上打平（差值区间都跨 0），n1388 略差，PPO 最好显著差 90–180 ms。ES 从 n457 到 n913 这一步无法与噪声区分。</p>
+    </section>
+
+    <section id="timeline" class="prose">
+      <h2><span class="num">04</span>本轮工作</h2>
+      <p class="mono" style="color: var(--muted); font-size: 0.85rem;">2026-12-12 17:00 – 12-13 02:40</p>
+      <ol class="timeline">
+        <li><span class="dot"></span><div><div class="when">17:05 – 20:03</div><div class="what">赛道9（beach_R04）obs2 训练 3 h：61.2 s / 599 墙 → u1050 47,540 ms / 0 墙。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">20:04 – 21:00</div><div class="what">回迁城镇高速：零样本 108.852 s；微调 1.5 h 最好 99,328.5，未超 n913。回退 n913，浏览器重跑恢复纪录。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">21:00 – 22:00</div><div class="what">复盘：定位到评测尺子、RL 公式、训练分布、搜索策略、目标定义五类缺陷。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">22:00 – 22:20</div><div class="what">尺子 v2 上线并重测所有候选。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">22:20 – 23:05</div><div class="what">真实模型微调搜索：前 12 s +7.41 m；完整局在 1/3 处停止，领先 +6～9 m。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">23:05 – 23:15</div><div class="what">宏观计划搜索：四个 20 s 窗口合计 +5.7 m。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">22:55 – 23:22</div><div class="what">time-to-go 奖励微调：解冻后变差，停止。</div></div></li>
+        <li><span class="dot"></span><div><div class="when">22:30 – 02:31</div><div class="what">云端 obs v3 微调 4 h：最好 u150 比 n913 慢 250–330 ms，不保留。</div></div></li>
+      </ol>
+    </section>
+
+    <section id="evidence">
+      <h2><span class="num">05</span>关键证据</h2>
+      <div class="chart" role="img" aria-label="与 1:32.320 的缺口 4,752 ms；各种搜索找到的余量在 80 到 200 ms 之间；云端 obs v3 最好 checkpoint 反而退步 250 到 330 ms。">
+        <p class="chart-title">缺口与可达余量（同一比例尺）</p>
+        <p class="chart-sub">单位毫秒；横条长度按数值等比绘制。</p>
+        <div class="rows">
+          <div class="row"><div class="name">与 1:32.320 的缺口<span class="val">4,752</span></div><div class="track"><div class="bar" style="width: 100%"></div></div></div>
+          <div class="row"><div class="name">真实模型微调搜索（推算全程）<span class="val">100–200</span></div><div class="track"><div class="bar good" style="width: 4.2%"></div></div></div>
+          <div class="row"><div class="name">宏观计划搜索（80 s 合计）<span class="val">80</span></div><div class="track"><div class="bar good" style="width: 1.7%"></div></div></div>
+          <div class="row"><div class="name">ES 邻域可分辨的改进<span class="val">≈ 0（硬底）</span></div><div class="track"><div class="bar good" style="width: 0.1%"></div></div></div>
+          <div class="row"><div class="name">云端 obs v3 最好 checkpoint（退步）<span class="val">250–330</span></div><div class="track"><div class="bar bad" style="width: 6.9%"></div></div></div>
+        </div>
+        <div class="axis"><span style="left: 0">0</span><span style="left: 25%">1,188</span><span style="left: 50%">2,376</span><span style="left: 75%">3,564</span><span style="left: 100%">4,752 ms</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>实验</th><th>结果</th></tr></thead>
+          <tbody>
+            <tr><td class="k">ES 候选均值在 n913 邻域</td><td>sd 211 ms；n913 只低 0.91σ；邻域有硬底（最小值仅 −0.8σ）</td></tr>
+            <tr><td class="k">真实模型微调搜索（完整局 1/3）</td><td>+6～9 m，95 次变异，0 墙；推算全程 +0.1–0.2 s</td></tr>
+            <tr><td class="k">纯进度目标（不看 critic）</td><td>前 12 s −2.35 m，72 墙</td></tr>
+            <tr><td class="k">宏观计划搜索（4 × 20 s）</td><td>+1.19 / +1.79 / +1.91 / +0.83 m</td></tr>
+            <tr><td class="k">time-to-go 微调</td><td>冻结 97,166.5 → u200 97,722 → u250 99,266 → u300 98,801</td></tr>
+            <tr><td class="k">云端 obs v3 u150</td><td>select18 <span class="num pos">+250.4</span> <span class="ci">[+178, +325]</span>；holdout18 <span class="num pos">+328.0</span> <span class="ci">[+189, +510]</span>；1 胜 17 负</td></tr>
+            <tr><td class="k">云端 obs v3 最终 ckpt</td><td>select18 <span class="num pos">+1,189 ms</span>；holdout18 <span class="num pos">+1,495 ms</span>；47 / 70 墙</td></tr>
+            <tr><td class="k">benchmark 按键重放</td><td>4 ms 帧长：气槽 0.913，4,592 ms 撞墙；16 ms 帧长：0.894，4,496 ms 撞墙</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="excluded">
+      <h2><span class="num">06</span>已排除的路线</h2>
+      <div class="routes">
+        <div>
+          <h3>在 n913 上微调</h3>
+          <ul>
+            <li>plan-explore（sticky 多步扰动）</li>
+            <li>城镇适配（从赛道9 模型回迁）</li>
+            <li>time-to-go 奖励</li>
+            <li>obs v3（4 列资源状态 + 3 帧记忆）</li>
+          </ul>
+        </div>
+        <div>
+          <h3>局部搜索</h3>
+          <ul>
+            <li>es6b：1,396 个候选，1 次接受</li>
+            <li>es7：806 个候选，0 次接受</li>
+            <li>真实模型微调搜索与宏观计划搜索（DAgger-from-MPC 不值得做）</li>
+          </ul>
+        </div>
+        <div>
+          <h3>之前已排除</h3>
+          <ul>
+            <li>气槽与集气、走线、进场位置、擦墙</li>
+            <li>c=20、长时程（γ=0.999）</li>
+            <li>obs97、dualobs、stack264、远/近前视</li>
+            <li>benchmark 按键的 BC / DAgger</li>
+          </ul>
+        </div>
+        <div>
+          <h3>跨赛道</h3>
+          <ul>
+            <li>赛道9 迁移：beach 的漂移能力没有可分离的迁移优势</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="code" class="prose">
+      <h2><span class="num">07</span>代码与工具变更</h2>
+      <ul>
+        <li><code>python/kartrl/variants.py</code>（新）：变体集。</li>
+        <li><code>python/kartrl/train.py</code>：<code>--eval-set</code>、<code>--reward-timego</code>、<code>--critic-only-updates</code>、<code>--critic-lr</code>、<code>--critic-warmup-lr</code>、<code>--entropy-single</code>；actor/critic 分组学习率；critic-only 阶段冻结 RMS。</li>
+        <li><code>python/kartrl/ppo.py</code>：<code>actor_frozen</code>、<code>entropy_single_coef</code>。</li>
+        <li><code>env/env.mjs</code>：<code>KART_WALL_PENALTY</code>（可选撞墙惩罚）、<code>KART_REWARD_TIMEGO</code> + <code>KART_TIMEGO_FAIL_CAP</code>、<code>KART_UPDATE_MS</code>（帧长，默认 4）。默认行为不变。</li>
+        <li><code>tools/eval-paired.py</code>、<code>tools/eval-compare.py</code>（新）：尺子 v2。</li>
+        <li><code>tools/mpc-probe.py</code>（新）：真实模型变异搜索；<code>tools/bc-mpc.py</code>（新）：把 MPC 轨迹克隆进策略（备用，未用于结论）。</li>
+        <li><code>tools/live-browser/</code>：<code>run-demo.mjs --track</code>、<code>export-provider.mjs</code> 赛道环境变量、<code>build.mjs</code> lap target、确定性模板支持 106 维地形观测。</li>
+        <li><code>docs/record-chase-playbook.md</code> §40：以上全部实验记录。</li>
+      </ul>
+      <p class="note">两个已发现但未修的缺陷：<code>ppo.py</code> 的熵项系数被乘了两次，实际熵奖励是 <code>entropy_coef²</code>（0.0015 → 2.25e-6），<code>--entropy-single</code> 可只乘一次，默认关闭；<code>--time-cost-per-second</code> 默认 0，每步常数偏移不改变折扣优势（价值平移 c/(1−γ)），影响很小，但 time-go 模式必须显式给 c=10。</p>
+    </section>
+
+    <section id="advice" class="prose">
+      <h2><span class="num">08</span>建议</h2>
+      <ol>
+        <li>停止在 n913 上追加 PPO 微调、ES、MPC 或 DAgger；保留 n913 为当前最好。</li>
+        <li>若仍要追 1:32.320：做引擎 parity——对比真实客户端帧循环与移植版在 benchmark 前 4.6 s 的逐步状态（气槽累积、动画槽、输入采样时机、资源版本）。</li>
+        <li>剩下可做的训练只有两种从零开始的（各约 5 h）：修好熵正则的从零训练、time-to-go 目标的从零训练。各自估计 5–10% 的概率拿到 0.3 s 以上，不建议做。</li>
+        <li>新实验先问“是否改变了搜索空间”，并用尺子 v2 的 select18 选、holdout18 确认。</li>
+      </ol>
+    </section>
+
+    <section id="remote" class="prose">
+      <h2><span class="num">09</span>远端同步</h2>
+      <p>已同步到 <code>user@<cloud-host>:<cloud-workdir>/</code>：</p>
+      <ul>
+        <li><code>runs/es6b-20261212-best.pt</code>（n913）、<code>exports/best_es6b_n913_01m37s072.ksv</code>，md5 与本地一致</li>
+        <li><code>python/kartrl/*.py</code>、<code>env/*.mjs</code>、<code>tools/*</code>、<code>tools/live-browser/</code></li>
+        <li><code>docs/summary-20261213.md</code>、<code>docs/record-chase-playbook.md</code></li>
+      </ul>
+      <p>云端冒烟验证通过：新代码加载 n913 跑 select18，结果与本地逐位一致（97,180.2，3 墙，18/18 完赛）。</p>
+    </section>
+
+  </main>
+
+  <footer>内容来自 <code>docs/summary-20261213.md</code>。成绩单位为毫秒，1:37.072 即 97,072 ms。</footer>
+
+</div>
